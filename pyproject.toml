@@ -1,0 +1,48 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "urimaipath-winter-relief"
+version = "0.1.0"
+description = "Tamil-first household winter-support backend foundation."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "fastapi==0.141.1",
+    "pydantic==2.14.4",
+    "pydantic-settings==2.13.0",
+    "strands-agents[ollama]==1.70.0",
+    "uvicorn==0.52.4",
+]
+
+[project.optional-dependencies]
+dev = [
+    "httpx==0.28.1",
+    "pytest==9.0.2",
+    "pytest-cov==7.1.0",
+    "ruff==0.15.20",
+]
+
+[tool.setuptools.packages.find]
+include = ["app*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = [
+    "-ra",
+    "--cov=app",
+    "--cov-report=term-missing",
+    "--cov-fail-under=80",
+]
+markers = [
+    "unit: unit tests for schemas, services, and persistence helpers",
+    "integration: API and SQLite integration tests",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W", "B", "UP"]

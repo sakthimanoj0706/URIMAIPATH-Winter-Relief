@@ -1,0 +1,9 @@
+/*
+ * Noto Sans Tamil faces for the winter-relief theme. Imported by the
+ * generated app theme module alongside winter-relief.css so Tamil text has
+ * its declared fallback family available.
+ */
+@import "@fontsource/noto-sans-tamil/400.css";
+@import "@fontsource/noto-sans-tamil/500.css";
+@import "@fontsource/noto-sans-tamil/600.css";
+@import "@fontsource/noto-sans-tamil/700.css";

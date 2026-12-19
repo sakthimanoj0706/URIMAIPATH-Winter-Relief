@@ -1,0 +1,31 @@
+{
+  "name": "urimaipath-winter-hacks",
+  "version": "1.0.0",
+  "description": "Tamil-first household winter-support assessment and resource-matching agent.",
+  "main": "index.js",
+  "directories": {
+    "test": "tests"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "test:watch": "vitest"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sakthimanoj0706/URIMAIPATH-Winter-Relief.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/sakthimanoj0706/URIMAIPATH-Winter-Relief/issues"
+  },
+  "homepage": "https://github.com/sakthimanoj0706/URIMAIPATH-Winter-Relief#readme",
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}

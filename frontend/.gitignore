@@ -1,0 +1,12 @@
+# Build output and test artifacts
+dist/
+coverage/
+
+# Local environment overrides
+.env
+.env.*
+!.env.example
+
+# Dependency and tool caches
+node_modules/
+.vite/

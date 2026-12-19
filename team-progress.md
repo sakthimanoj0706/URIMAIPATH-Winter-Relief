@@ -1,0 +1,162 @@
+# Team Progress File
+
+Owner: Solo developer (participant)
+Last updated: 2026-12-19
+Challenge Mode: on
+
+## The event
+- Name: Winter Hacks 2026 (source: prior project records / `README.md`)
+- Length: UNKNOWN — no event schedule in the repository
+- Theme or track: UNKNOWN — project targets winter-relief intake
+- Submission deadline: UNKNOWN — no deadline document found in the repository
+- Judging time: UNKNOWN — no judging schedule found in the repository
+- Requirement noted in the final-build brief: repository must be public
+- OpenCode setup: OpenCode CLI with shell access verified in the final-build session; coding model DeepSeek V4.1 Flash 1214 Free
+- Hackathon OS: Skill loaded from the OpenCode skills path; this file is updated at the repository root
+- Team size: 1 (solo developer)
+
+## Verified project context
+- Project: URIMAIPATH — Winter Relief
+- Purpose: Tamil-first household winter-support intake. Volunteers enter Tamil,
+  Tanglish, or English household descriptions; an AWS Strands Agents assistant
+  with local Ollama/Qwen proposes structured fields and exact evidence; FastAPI
+  verifies evidence; the volunteer edits and explicitly confirms before SQLite
+  persistence.
+- Confirmed AWS integration: open-source Python package `strands-agents`
+  (`1.70.0`) using `strands.models.ollama.OllamaModel` against local Ollama
+  (`qwen3:4b` at `http://127.0.0.1:11434`). No AWS cloud service, credentials,
+  or deployment are used.
+- Scope boundary: the model never decides eligibility, benefit amounts,
+  approval, priority, allocation, or scheme rules; none of those are
+  implemented.
+- Data: tests, evaluation, screenshots, and live demos use synthetic data only.
+
+## Current stack actually present and verified
+- Backend: Python `3.10.0`, FastAPI `0.141.1`, Pydantic `2.14.4`,
+  pydantic-settings `2.13.0`, Uvicorn `0.52.4`, SQLite via stdlib `sqlite3`.
+- Extraction: `strands-agents[ollama]==1.70.0`, `ollama==0.6.5` Python client,
+  local Ollama `0.40.24`, model `qwen3:4b` digest `359d7dd...74fae7`.
+- Frontend: React `19`, TypeScript `7.1.2`, Vite `8.4.4`, Vitest `5.1.2`,
+  Testing Library, axe-core, Astryx `0.7.28` with local `winter-relief` theme
+  and Noto Sans Tamil font.
+- Evaluation: `evaluation/extraction_cases.json` (20 synthetic cases, schema
+  version 1.0) and `evaluation/run_extraction_eval.py`.
+
+## Current stage
+- Stage: final build, verification, documentation, and GitHub release.
+- Branch: `main`; remote `origin` at
+  `https://github.com/sakthimanoj0706/URIMAIPATH-Winter-Relief.git`.
+- Local and remote `main` were aligned at `be340f9` before final commit.
+- Application source, tests, evaluation, documentation, and frontend assets are
+  present and verified; final commit/push tracked in the delivery report.
+
+## Verification audit (latest, 2026-12-19)
+
+| Check | Command | Result | Verdict |
+|---|---|---|---|
+| Backend tests | `.\.venv\Scripts\python.exe -m pytest -q` | `116 passed`; `95.59%` coverage | PASS |
+| Backend lint | `.\.venv\Scripts\python.exe -m ruff check app tests evaluation` | `All checks passed!` | PASS |
+| Frontend tests | `npm --prefix frontend run test` | 9 files, `75 passed` | PASS |
+| Frontend coverage | `npm --prefix frontend run test:coverage` | 90.67% stmts, 85.65% branches, 97.53% funcs, 93.37% lines | PASS |
+| Frontend typecheck | `npm --prefix frontend run typecheck` | exit 0 | PASS |
+| Frontend build | `npm --prefix frontend run build` | built; non-blocking large-chunk warning | PASS |
+| Astryx doctor | `npm run astryx -- doctor --built dist` (in `frontend/`) | 25 pass, 0 fail, 1 warn (`cli-on-path`) | PASS |
+| Ollama health | `GET http://127.0.0.1:11434/api/tags` | reachable; `qwen3:4b` present | PASS |
+| Live extraction eval | `evaluation/run_extraction_eval.py` | `19 / 20` cases; `79 / 80` fields (98.75%); 0 errors | 1 known failure |
+| Live integration | real Uvicorn + Strands/Ollama with temp SQLite | Tamil 4/4, Tanglish 4/4; `/extract` wrote 0 rows; unconfirmed save 422; confirmed save 201; GET round-trip equal; no raw note in DB dump or 760-byte server log | PASS |
+
+### Remaining evaluation failure
+- Case: `tamil_missing_size`.
+- Input (synthetic): `கோயம்புத்தூரில் வசிக்கும் குடும்பத்திற்கு கம்பளிகள் மற்றும் சூடான ஆடைகள் தேவை. தமிழ் மொழியில் தொடர்பு கொள்ளவும்.`
+- The district prompt now contains this exact example. The live model returns
+  raw `district="கோயம்புத்தூர்"` with evidence `"கோயம்புத்தூரில்"`.
+- The unchanged exact-substring verifier clears the district because
+  `"கோயம்புத்தூர்"` is not a character-for-character substring of
+  `"கோயம்புத்தூரில்"` (Tamil locative inflection). The case expectation and
+  the exact-evidence rule conflict for this pair.
+- The verifier, schema security settings, and evaluation case expected output
+  were preserved as instructed. No hardcoded district lookup or suffix stripping
+  was added. Resolution requires an explicit product decision.
+
+## Security and hygiene status
+- `.gitignore` covers Python caches, `.venv`, `node_modules`, build/coverage
+  output, `.coverage`, local databases, and `.env` files.
+- No `.env` file is present; `frontend/.env.example` documents frontend
+  variables only.
+- No credentials, API keys, or real household records are present in project
+  files. Tests and evaluation use synthetic notes.
+- SQLite persistence stores only the four confirmed profile fields, `confirmed`,
+  and metadata; the raw free-text description is never stored.
+- Raw descriptions are not logged; extraction errors return generic envelopes.
+- No authentication, authorization, rate limiting, audit logging, or production
+  deployment hardening exists. Repository visibility still needs confirmation.
+
+## Where we are
+| Ch | Chapter | Output | Status |
+|---|---|---|---|
+| 1 | Set up the hackathon workspace | Team Progress File / workspace | done with caveat: event schedule and deadline UNKNOWN |
+| 2 | Understand the rules and how you're judged | Event brief | in progress — public-repo requirement noted; official rules/judging criteria not in repo |
+| 3 | Pick the right problem | Decision note | done — problem and intended user documented in README/write-up |
+| 4 | Check the problem is real | Proof list | partial — problem rationale documented; no user interviews or external proof recorded |
+| 5 | Split the roles in your team | Team roles sheet | done — solo developer |
+| 6 | Decide what to build first | Product brief | done — intake → extraction → edit → confirm → SQLite → retrieve |
+| 7 | Plan the tech | Tech plan | done — FastAPI/SQLite/Strands/Ollama/React/Astryx |
+| 8 | Build it step by step | Build plan and first version | done — working local application |
+| 9 | Add AI only where it helps | AI feature plan | done — extraction draft only; no eligibility decisions |
+| 10 | Fix bugs and test | Test list | done — 116 backend + 75 frontend tests passing; 19/20 live eval with documented Coimbatore limitation |
+| 11 | Make the demo and pitch land | Demo plan and pitch scripts | in progress — `docs/submission-writeup.md` and `docs/demo-script.md` created; video still to record |
+| 12 | Answer the judges, then learn | Judge Q&A bank and retro | not started — final submission actions remain with participant |
+
+## The clock
+- Event length, start/end, deadline, judging time: UNKNOWN in repository records.
+- No hour-based plan is claimed as verified.
+
+## Decisions recorded in the final-build session
+- Apply only the instructed minimal Tamil district prompt fix; preserve the
+  schema security settings and exact evidence verification.
+- Do not alter the evaluation case expected output.
+- Keep the `tamil_missing_size` failure visible and explain the raw-model versus
+  verifier conflict honestly rather than weakening verification or hardcoding
+  a lookup.
+- Preserve historical evaluation artifacts under dated filenames and refresh
+  the published reports/README metrics to the latest run.
+- Investigate the frontend bundle warning but avoid risky broad refactoring
+  before submission.
+- Commit and push to existing `origin/main` only after checks pass; never force
+  push.
+
+## AI-use log
+| Date | Tool/model | What it was used for | What a person checked/changed |
+|---|---|---|---|
+| 2026-12-17 | OpenCode / DeepSeek V4.1 Flash 1214 Free | Repository inspection and initial audit | Audit findings reviewed; superseded by later builds |
+| 2026-12-18 | OpenCode / DeepSeek V4.1 Flash 1214 Free | Backend, frontend, extraction integration, tests, evaluation runner and initial docs under participant direction | Participant directed scope; results reproduced locally |
+| 2026-12-18 | Local Ollama `qwen3:4b` via Strands | Runtime extraction evaluation and synthetic extraction checks | Synthetic cases only; human review required for drafts |
+| 2026-12-19 | OpenCode / DeepSeek V4.1 Flash 1214 Free | Tamil district prompt fix, regression tests, live re-verification, integration check, docs refresh, release preparation | Live model output inspected; Coimbatore verifier conflict documented; checks re-run |
+| 2026-12-19 | Local Ollama `qwen3:4b` via Strands | Fresh 20-case evaluation and live FastAPI integration | 19/20 pass; one documented failure surfaced, not hidden |
+| General | ChatGPT | General planning and review assistance where relevant | Participant responsible for final review and submission |
+
+## Skills practised
+- [x] Check before you trust
+- [x] Design the workflow
+- [x] Use AI responsibly
+- [x] Fix bad answers fast
+- [ ] Ask well
+- [ ] Pick the right AI tool
+- [ ] Set the AI workspace up once
+
+## Unknown or unverified information
+- Event length, deadline, judging time, official judging criteria, and required
+  submission form: UNKNOWN in repository records.
+- GitHub repository visibility: to be verified against the remote before
+  submission (Winter Hacks requires a public repository).
+- Demo video: not yet recorded.
+- Production deployment, authentication, authorization, and rate limiting: not
+  implemented and not claimed.
+
+## Sources inspected
+- `README.md`, `docs/aws-oss-proof.md`, `docs/evaluation/*`, `frontend/README.md`
+- `app/` backend source and tests, `frontend/src/` and frontend tests
+- `evaluation/extraction_cases.json`, `evaluation/run_extraction_eval.py`
+- Live command outputs from the 2026-12-19 verification session (pytest, ruff,
+  vitest, tsc, vite build, astryx doctor, Ollama API, Uvicorn integration,
+  evaluation runner)
