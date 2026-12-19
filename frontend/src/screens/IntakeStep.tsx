@@ -151,7 +151,7 @@ export function IntakeStep({
                 <Text type="supporting" color="secondary">
                   {EXTRACTION_COPY.evidenceHelp}
                 </Text>
-                <MetadataList orientation="vertical">
+                <MetadataList orientation="vertical" label={{ position: 'top' }}>
                   {evidence.map(({ field, evidence: excerpt }) => (
                     <MetadataListItem key={field} label={FIELD_LABELS[field]}>
                       <Text type="code" wordBreak="break-word">

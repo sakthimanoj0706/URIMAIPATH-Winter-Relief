@@ -12,7 +12,7 @@ interface ProfileSummaryProps {
  */
 export function ProfileSummary({ draft }: ProfileSummaryProps) {
   return (
-    <MetadataList orientation="vertical">
+    <MetadataList orientation="vertical" label={{ position: 'top' }}>
       <MetadataListItem label={FIELD_LABELS.district}>
         {draft.district.trim() || EMPTY_VALUE}
       </MetadataListItem>

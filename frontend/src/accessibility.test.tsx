@@ -38,6 +38,16 @@ describe('Accessibility checks (axe-core)', () => {
     document.documentElement.lang = originalLang;
   });
 
+  it('makes the scrollable main content keyboard-focusable', async () => {
+    renderApp();
+    const heading = screen.getByRole('heading', {
+      level: 2,
+      name: 'வீட்டு விவரங்களைப் பதிவு செய்யவும்',
+    });
+    const scrollContent = heading.closest('[tabindex="0"]');
+    expect(scrollContent).not.toBeNull();
+  });
+
   it('has no detectable violations on the intake screen', async () => {
     renderApp();
     expect(await runAxe()).toEqual([]);

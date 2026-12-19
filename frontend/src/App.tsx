@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AppShell,
   Button,
@@ -62,6 +62,7 @@ export function App() {
 
   const inFlightRef = useRef(false);
   const extractInFlightRef = useRef(false);
+  const contentRef = useRef<HTMLDivElement>(null);
   const districtRef = useRef<HTMLInputElement>(null);
   const householdSizeRef = useRef<HTMLInputElement>(null);
   const preferredLanguageRef = useRef<HTMLInputElement>(null);
@@ -76,6 +77,10 @@ export function App() {
   };
 
   const clientErrors = useMemo(() => validateIntake(draft), [draft]);
+
+  useEffect(() => {
+    if (contentRef.current) contentRef.current.scrollTop = 0;
+  }, [step]);
 
   const missingFields = useMemo(
     () => missingFieldsForDraft(extraction, draft),
@@ -360,7 +365,7 @@ export function App() {
           </LayoutHeader>
         }
         content={
-          <LayoutContent>
+          <LayoutContent ref={contentRef} tabIndex={0}>
             {step === STEP_INTAKE && (
               <IntakeStep
                 draft={draft}

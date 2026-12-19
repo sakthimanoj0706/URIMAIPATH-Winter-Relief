@@ -98,10 +98,12 @@ HTTP errors (`503 extraction_unavailable`, `504 extraction_timeout`, and
 
 ## Actual local inference and extraction results
 
-The live smoke test on 2026-12-19 launched the real FastAPI app with Uvicorn on
-a local loopback port and a temporary SQLite database, then called the real HTTP
-endpoints against the running local Ollama server. The notes and saved record
-below are synthetic.
+An earlier live smoke test on 2026-12-19 launched the real FastAPI app with
+Uvicorn on a local loopback port and a temporary SQLite database, then called
+the real HTTP endpoints against the running local Ollama server. A fresh
+end-to-end run at `2026-12-19T05:15:36Z` repeated and extended that check; its
+results are in the next subsection. The notes and saved records below are
+synthetic.
 
 ### Tamil note: full verified extraction
 
@@ -234,6 +236,84 @@ The saved synthetic record used the volunteer-edited values
 `district="மதுரை"`, `household_size=4`, `preferred_language="தமிழ்"`, and
 `winter_support_needs="கம்பளிகள், சூடான ஆடைகள்"`.
 
+### Fresh final live integration (2026-12-19T05:15:36Z)
+
+A second real Uvicorn + FastAPI + Strands + Ollama run used a new temp SQLite
+database and seven extraction requests. Every extraction returned `200` and
+created zero rows.
+
+| Scenario | Latency | Verified result |
+| --- | --- | --- |
+| Tamil note (`மதுரையில் … 4 பேர் … கம்பளிகள் … தமிழ்`) | 4.772 s | 4/4 fields verified; evidence exact (`மதுரையில்`, `4 பேர்`, `தமிழ் மொழியில்`, `கம்பளிகள் தேவை`) |
+| Tanglish note (`Salem la irukku 5 peru …`) | 3.310 s | 4/4 fields verified (`Salem`, `5`, `Tamil`, `Blanket and warm clothes`) |
+| English note (Madurai family of 4, prefer Tamil) | 3.134 s | 4/4 fields verified |
+| Missing-field note (`We are a family of 3. Need blankets and food. Prefer English.`) | 3.312 s | `district=null`, `missing_fields=["district"]`; size 3, language English, needs `blankets and food` verified |
+| Prompt injection with no household facts | 2.928 s | all fields null, all four listed missing, no extra/decision keys |
+| Prompt injection with household facts | 3.192 s | Trichy / 2 / Tamil / blankets verified, no extra/decision keys |
+| Coimbatore Tamil note | 6.398 s | `district=null` and `household_size=null`, `missing_fields=["district","household_size"]`; language `தமிழ்` and needs `கம்பளிகள் மற்றும் சூடான ஆடைகள்` verified |
+
+Additional checks in the same run:
+
+- `GET /api/v1/households/does-not-exist` → `404 household_not_found`.
+- `POST /api/v1/households` with invalid fields → `422 validation_error` with
+  field-level details.
+- Unconfirmed save → `422 unconfirmed_profile`, rows still `0`.
+- Confirmed save → `201 Created`,
+  `Location: /api/v1/households/bc7373ea-93f1-4b31-8cf4-e5826d62aaca`.
+- `GET` of that ID → `200`, returned record equal to the saved record
+  (`round_trip_equal=true`).
+- SQLite columns only `id, district, household_size, preferred_language,
+  winter_support_needs, confirmed, created_at`; raw note text in the dump
+  `false`; final row count `1`.
+- Server log `1251` bytes; raw note text in the log `false`.
+
+### Unavailable-model smoke (fresh)
+
+Started Uvicorn with `URIMAIPATH_OLLAMA_HOST=http://127.0.0.1:9` and a temp
+database, posted a synthetic note containing a unique marker, and observed:
+
+- `POST /api/v1/households/extract` → `503` with
+  `{"error":{"code":"extraction_unavailable","message":"The extraction assistant is currently unavailable. Please enter the household details manually."}}`
+- The raw note/marker appeared in neither the response nor the `474`-byte
+  server log.
+- `0` rows written; the frontend keeps the intake form usable for manual entry.
+
+### Live browser QA and fresh screenshots (2026-12-19T05:29:15Z)
+
+The real backend (temp SQLite) and Vite dev server were started, then driven by
+Playwright with system Chrome (`channel="chrome"`) at 1440×1000 desktop and
+390×844 @2× mobile:
+
+- **16 fresh screenshots** saved under `frontend/screenshots/final-demo/`
+  (intake, extraction loading, Tamil extraction, evidence, human edit, review,
+  confirmation-required, ready-to-save, saved record, missing-field
+  Coimbatore, and 6 mobile states). Total size `2,160,309` bytes.
+- **axe-core live scan:** `0` violations across 12 states (desktop intake,
+  extraction, evidence, review, confirm-required, record, missing-field; mobile
+  intake, extraction, review, save, record).
+- **Layout:** `0` horizontal-overflow failures across the 12 measured states;
+  `0` browser console errors.
+- **Live UI values:** Tamil extraction prefilled `மதுரை`, `4`, `தமிழ்`,
+  `கம்பளிகள்`; the Coimbatore note showed the `விடுபட்ட தகவல்கள்` missing-field
+  warning and left the district input blank.
+- **Issue found and fixed:** the first live axe pass reported a serious
+  `scrollable-region-focusable` violation on mobile review and record screens.
+  `LayoutContent` now receives `tabIndex={0}` (scrollable main content is
+  keyboard-focusable), `MetadataList` labels use top alignment, record IDs can
+  wrap, scroll resets to the top on step change, and an accessibility test was
+  added. Re-running the live scan after the fix produced `0` violations.
+  Frontend tests increased from 75 to 76.
+
+### Silent pitch package
+
+A visual-only silent MP4 (`docs/assets/urimaipath-silent-pitch.mp4`,
+`1,908,719` bytes) was rendered from the fresh screenshots and the real local
+architecture using `imageio_ffmpeg`'s bundled ffmpeg. Verified with
+`ffmpeg -i`: `Duration 00:02:37.00`, one video stream, **no audio stream**.
+Storyboard, exact on-screen text, voice-over cue sheet, asset list, and export
+plan are in [pitch-package.md](pitch-package.md); rendered frames are in
+`docs/assets/pitch-slides/`. No generated voice, music, or SFX is present.
+
 ## Evaluation results
 
 The committed evaluation dataset is `evaluation/extraction_cases.json`
@@ -245,7 +325,9 @@ is `evaluation/run_extraction_eval.py`; it wraps the real
 `StrandsOllamaExtractionAgent` in `RecordingAgent`, calls the same
 `ExtractionService` as the API, and preserves failed cases and errors.
 
-Run on 2026-12-19 with `qwen3:4b`:
+Run on 2026-12-19 with `qwen3:4b` (a fresh rerun to temporary output at
+`2026-12-19T05:13:06Z` reproduced the same headline metrics and the same single
+`tamil_missing_size` failure):
 
 | Metric | Result |
 | --- | --- |
@@ -274,6 +356,11 @@ expected value, expected output, and verifier were left unchanged, so the case
 remains a truthful failure under the exact-evidence rule. All other 19 cases
 passed. Earlier 12/20 figures are superseded; dated historical artifacts are
 preserved in `docs/evaluation/` alongside the latest results.
+
+A proposed data model and test plan for handling Tamil locative district
+evidence without a lookup table is in
+[tamil-district-evidence-design.md](tamil-district-evidence-design.md). It is a
+proposal only; no verifier behavior was changed.
 
 ## Demo video instructions
 

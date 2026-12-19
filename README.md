@@ -54,8 +54,17 @@ data entry **without inventing facts** or silently saving unconfirmed data.
 - Explicit confirmation checkbox requirement before `POST /api/v1/households`.
 - SQLite persistence and `GET /api/v1/households/{id}` retrieval.
 - Synthetic 20-case extraction evaluation with per-case failure reporting.
-- 116 backend tests, 75 frontend tests, and a live local verification of the
-  real Strands + Ollama path.
+- 116 backend tests, 76 frontend tests, and a fresh live local verification of
+  the real Strands + Ollama path (7 extraction scenarios, save/retrieve,
+  error-envelope, unavailable-model, and raw-note/log checks).
+- Fresh final demo screenshots from the running app in
+  [`frontend/screenshots/final-demo/`](frontend/screenshots/final-demo/)
+  (16 PNGs: desktop 1440×1000 and mobile 390×844 @2×) and a silent visual-only
+  2:37 pitch video at
+  [`docs/assets/urimaipath-silent-pitch.mp4`](docs/assets/urimaipath-silent-pitch.mp4).
+- An accessibility QA pass fixed one serious axe finding on mobile (the
+  scrollable main content is now keyboard-focusable) and reset scroll position
+  on step changes.
 
 ## Architecture
 
@@ -308,11 +317,19 @@ Verified on 2026-12-19 in this workspace:
 | Backend Ruff (`ruff check app tests evaluation`) | `All checks passed!` |
 | Backend `compileall` | exit `0` |
 | Frontend `tsc --noEmit` | pass |
-| Frontend `vitest run` | `9` test files, `75 passed` |
-| Frontend coverage | `90.67%` statements, `85.65%` branches, `97.53%` functions, `93.37%` lines |
-| Frontend `vite build` | pass (non-blocking chunk-size warning: main JS `883.07 kB` / gzip `274.14 kB`; CSS `434.52 kB` / gzip `59.97 kB`) |
+| Frontend `vitest run` | `9` test files, `76 passed` |
+| Frontend coverage | `90.77%` statements, `85.38%` branches, `97.56%` functions, `93.44%` lines |
+| Frontend `vite build` | pass (non-blocking chunk-size warning: main JS `883.24 kB` / gzip `274.16 kB`; CSS `434.52 kB` / gzip `59.97 kB`) |
 | `astryx doctor --built dist` | `25` pass, `0` fail, `1` warn (`cli-on-path` environment warning only) |
-| Live local stack | real Uvicorn + Strands/Ollama Tamil and Tanglish extraction (4/4 verified fields each), Coimbatore partial draft, unconfirmed save rejected, confirmed save + GET round trip, zero DB rows from extraction, no raw note in DB dump or server log; details in [docs/aws-oss-proof.md](docs/aws-oss-proof.md) |
+| Live local stack | Fresh real Uvicorn + Strands/Ollama run on 2026-12-19: Tamil, Tanglish, and English notes each verified 4/4 fields; missing-field note left district blank; two prompt-injection notes produced no extra/decision fields; Coimbatore note left district + size blank with valid evidence; all extraction calls wrote `0` rows; unconfirmed save `422`; confirmed save `201` + `Location`; GET round-trip equal; no raw note in SQLite dump or `1251`-byte server log; details in [docs/aws-oss-proof.md](docs/aws-oss-proof.md) |
+| Unavailable-model smoke | Ollama pointed at unreachable `http://127.0.0.1:9`: extract returned `503 extraction_unavailable`, response and `474`-byte server log contained no note text, `0` rows written |
+| Live browser QA (Playwright + system Chrome, axe-core) | 16 fresh screenshots captured from the running app; `0` axe violations across 12 desktop/mobile states; `0` horizontal overflow and `0` console errors; `1` mobile issue found and fixed (scrollable main content focusability) |
+
+Fresh final-demo screenshots are in
+[`frontend/screenshots/final-demo/`](frontend/screenshots/final-demo/), and the
+capture harness observed Tamil extraction (`மதுரை`, `4`, `தமிழ்`,
+`கம்பளிகள்`), the missing-field warning on the Coimbatore note, saving with
+explicit confirmation, retrieval, and a mobile session at 390×844.
 
 Backend tests cover request/response schemas, evidence verification, Tamil and
 Tanglish extraction paths, missing fields, invalid-evidence rejection, mocked
@@ -334,7 +351,9 @@ eligibility or benefit decisions.
 
 Latest local run on 2026-12-19 with `qwen3:4b` (see
 `docs/evaluation/extraction-eval-report.md` and
-`docs/evaluation/extraction-eval-results.json`):
+`docs/evaluation/extraction-eval-results.json`; a fresh rerun at
+`2026-12-19T05:13:06Z` to a temporary output reproduced the same headline
+metrics):
 
 - `19 / 20` cases fully passed; `1` failed (`tamil_missing_size`); `0` model or
   structured-output errors.
@@ -362,6 +381,12 @@ model miss on this run:
 - The evaluation case's expected value, the evaluation case's expected
   output, and the exact-evidence verifier were all left unchanged as
   instructed; no hardcoded district lookup or suffix stripping was added.
+- A proposed data model and test plan for a principled locative-evidence rule
+  is documented, without implementation, in
+  [docs/tamil-district-evidence-design.md](docs/tamil-district-evidence-design.md).
+  It separates the verbatim excerpt from the base value, flags derived values
+  for explicit volunteer confirmation, and requires Tamil-speaker review before
+  any verifier change.
 
 Earlier benchmark artifacts are preserved separately in `docs/evaluation/`:
 the 2026-12-18 initial run (`-initial`), the 2026-12-18 rerun (`-rerun`), and
@@ -380,7 +405,10 @@ construction, live outputs, and evaluation are documented in
 
 This is an AWS open-source SDK integration, not an AWS cloud deployment. No
 Amazon Bedrock, AgentCore, Lambda, or other AWS service is called, and no AWS
-credentials are needed.
+credentials are needed. A costed, gated deployment plan (Lightsail + Bedrock,
+prerequisites, security controls, and explicit non-actions) is in
+[docs/aws-deployment-plan.md](docs/aws-deployment-plan.md); no AWS resource was
+created.
 
 ## Project structure
 
@@ -399,12 +427,17 @@ evaluation/
   run_extraction_eval.py Real-agent evaluation runner
 docs/
   aws-oss-proof.md      Strands/Ollama proof, live results, demo steps
+  aws-deployment-plan.md Costed Lightsail + Bedrock plan; no resources created
+  tamil-district-evidence-design.md  Proposed locative-evidence model + tests
+  pitch-package.md      Storyboard, exact text, cue sheet, silent MP4 export
+  assets/               Silent 2:37 pitch MP4 and rendered slides
   submission-writeup.md Problem, architecture, AWS usage, results, limits, AI disclosure
   demo-script.md        Timed three-minute demo script using the running app
   evaluation/           Latest report and JSON plus dated historical artifacts
   releases/0.1.0/       Historical backend foundation TDD evidence
 team-progress.md        Hackathon OS progress, verification audit, AI-use log
 frontend/
+  screenshots/final-demo/  16 fresh desktop + mobile captures (2026-12-19)
   src/api/              Typed fetch client and ApiError mapping
   src/lib/              Validation, extraction helpers, labels, save failures
   src/screens/          Intake, Review, Save, Record Astryx screens
@@ -436,7 +469,13 @@ requirements.lock       Resolved Python environment
   protection across lost responses.
 - The Vite `/api` proxy is for local development; production serving requires
   same-origin or `VITE_API_BASE_URL` configuration.
-- No AWS or other cloud deployment was performed.
+- No AWS or other cloud deployment was performed. A real deployment would
+  require the approval and provider-switch steps in
+  [docs/aws-deployment-plan.md](docs/aws-deployment-plan.md).
+- Live browser QA found and fixed one serious accessibility issue (scrollable
+  main content was not keyboard-focusable on mobile). No automated axe rule can
+  replace manual screen-reader or Tamil-language usability testing, which was
+  not performed.
 
 ## AI-tool disclosure
 

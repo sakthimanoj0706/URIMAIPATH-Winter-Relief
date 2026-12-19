@@ -103,9 +103,11 @@ export function RecordStep({ householdId }: RecordStepProps) {
           />
 
           <Card>
-            <MetadataList orientation="vertical">
+            <MetadataList orientation="vertical" label={{ position: 'top' }}>
               <MetadataListItem label="பதிவு அடையாள எண்">
-                <Text type="code">{state.record.id}</Text>
+                <Text type="code" wordBreak="break-word">
+                  {state.record.id}
+                </Text>
               </MetadataListItem>
               <MetadataListItem label="மாவட்டம்">
                 {state.record.district || EMPTY_VALUE}

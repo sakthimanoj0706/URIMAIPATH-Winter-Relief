@@ -4,6 +4,13 @@
 **Format:** screen recording of the actual running software with voice-over.
 Use synthetic notes only; never show real household data, secrets, or `.env`.
 
+> **Recorded-video status:** the full voiced screen recording is still to be
+> recorded. A silent, visual-only 2:37 MP4 built from fresh real screenshots and
+> the real local architecture is already exported at
+> `docs/assets/urimaipath-silent-pitch.mp4`; its storyboard, exact on-screen
+> text, voice-over cue sheet, and transitions are in
+> [pitch-package.md](pitch-package.md).
+
 **Before recording (not in the 3-minute timer):**
 
 1. Start Ollama and confirm the model exists:
@@ -116,7 +123,7 @@ Show `docs/evaluation/extraction-eval-report.md` (19/20 passed, 79/80 fields,
 100% returned evidence validity).
 
 **Voice-over:**
-"Verification passed locally: 116 backend tests with 95.59% coverage, 75
+"Verification passed locally: 116 backend tests with 95.59% coverage, 76
 frontend tests, typecheck, build, and Ruff. The live 20-case synthetic
 evaluation passed 19 cases with 98.75% field accuracy and 100% evidence
 validity. The one failure is a documented Coimbatore Tamil locative-form
